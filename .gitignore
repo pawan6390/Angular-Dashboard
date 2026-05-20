@@ -1,0 +1,52 @@
+# Node modules
+node_modules/
+
+# Build output
+dist/
+.angular/
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Dependency directories
+jspm_packages/
+
+# Environment files
+.env
+.env.*
+
+# IDE/editor directories
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+
+# MacOS
+.DS_Store
+
+# TypeScript cache
+*.tsbuildinfo
+
+# Angular temporary files
+out-tsc/
+
+# Compiled JavaScript
+*.js
+*.js.map
+
+# Generated folders
+coverage/
+
+# Optional npm cache directory
+.npm
+
+# Package lock
+package-lock.json
+npm-shrinkwrap.json
+
+# VS Code workspace storage
+.vscode/.history

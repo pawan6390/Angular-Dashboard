@@ -1,0 +1,219 @@
+
+<header class="app-header">
+  <div class="logo">
+    <div class="logo-dot"></div>
+    UserDashboard<span class="logo-accent">.</span>
+  </div>
+</header>
+
+
+<main class="page">
+  <div class="page-title">User Management</div>
+  <p class="page-subtitle">Manage users, roles, and permissions across your organisation.</p>
+
+  
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-label">Total Users</div>
+      <div class="stat-value total">{{ users.length }}</div>
+      <span class="stat-badge total">All roles</span>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Admins</div>
+      <div class="stat-value admin">{{ roleCounts['Admin'] }}</div>
+      <span class="stat-badge admin">● Admin</span>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Editors</div>
+      <div class="stat-value editor">{{ roleCounts['Editor'] }}</div>
+      <span class="stat-badge editor">● Editor</span>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Viewers</div>
+      <div class="stat-value viewer">{{ roleCounts['Viewer'] }}</div>
+      <span class="stat-badge viewer">● Viewer</span>
+    </div>
+  </div>
+
+  
+  <div class="main-grid">
+
+    
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title">
+          <div class="panel-title-dot"></div>
+          Users
+          <span class="count-badge">{{ users.length }}</span>
+        </div>
+        <button class="btn btn-primary" (click)="openModal()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+          </svg>
+          Add User
+        </button>
+      </div>
+
+      
+      <div class="search-bar">
+        <div class="search-input-wrap">
+          <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+          </svg>
+          <input
+            class="search-input"
+            type="text"
+            placeholder="Search by name or email…"
+            [(ngModel)]="searchQuery"
+            (ngModelChange)="onFilterChange()"
+          />
+        </div>
+        <div class="select-wrap">
+          <select class="filter-select" [(ngModel)]="roleFilter" (ngModelChange)="onFilterChange()">
+            <option value="">All Roles</option>
+            <option value="Admin">Admin</option>
+            <option value="Editor">Editor</option>
+            <option value="Viewer">Viewer</option>
+          </select>
+        </div>
+      </div>
+
+      
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>User</th>
+              <th>Email</th>
+              <th>Role</th>
+              <th>Added</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let user of pagedUsers; trackBy: trackById">
+              <td>
+                <div class="user-cell">
+                  <div class="avatar" [ngClass]="user.role.toLowerCase()">
+                    {{ getInitials(user.name) }}
+                  </div>
+                  <div class="user-name">{{ user.name }}</div>
+                </div>
+              </td>
+              <td class="email-cell">{{ user.email }}</td>
+              <td>
+                <span class="role-badge" [ngClass]="user.role.toLowerCase()">
+                  <span class="role-dot" [ngClass]="user.role.toLowerCase()"></span>
+                  {{ user.role }}
+                </span>
+              </td>
+              <td class="added-cell">{{ user.added }}</td>
+            </tr>
+          </tbody>
+        </table>
+
+        
+        <div class="empty-state" *ngIf="filteredUsers.length === 0">
+          <div class="empty-icon">⊘</div>
+          <div class="empty-title">No users found</div>
+          <div class="empty-sub">Try adjusting your search or filters.</div>
+        </div>
+      </div>
+
+      
+      <div class="pagination">
+        <div class="page-info">
+          Showing {{ filteredUsers.length ? (currentPage - 1) * pageSize + 1 : 0 }}–
+          {{ getPageEnd() }} of {{ filteredUsers.length }}
+        </div>
+        <div class="page-btns">
+          <button class="page-btn" (click)="goToPage(currentPage - 1)" [disabled]="currentPage <= 1">‹</button>
+          <button
+            *ngFor="let p of totalPagesArray"
+            class="page-btn"
+            [class.active]="p === currentPage"
+            (click)="goToPage(p)"
+          >{{ p }}</button>
+          <button class="page-btn" (click)="goToPage(currentPage + 1)" [disabled]="currentPage >= totalPages">›</button>
+        </div>
+      </div>
+    </div>
+
+    
+    <div>
+      
+      <div class="panel" style="margin-bottom:16px;">
+        <div class="panel-header">
+          <div class="panel-title">
+            <div class="panel-title-dot"></div>
+            Role Distribution
+          </div>
+        </div>
+        <div class="chart-container">
+          
+          <div class="chart-loading" *ngIf="chartLoading">
+            <div class="spinner"></div>
+            <span>Loading Chart.js…</span>
+          </div>
+          <div *ngIf="!chartLoading">
+            <div class="chart-canvas-wrap">
+              <canvas #rolesChart></canvas>
+            </div>
+            <div class="chart-legend">
+              <div *ngFor="let item of legendItems" class="legend-group">
+                <div class="legend-item">
+                  <div class="legend-left">
+                    <div class="legend-dot-sq" [style.background]="item.color"></div>
+                    <span class="legend-label">{{ item.role }}</span>
+                  </div>
+                  <div class="legend-right">
+                    <span class="legend-count">{{ item.count }}</span>
+                    <span class="legend-pct">{{ item.pct }}%</span>
+                  </div>
+                </div>
+                <div class="legend-bar-wrap">
+                  <div class="legend-bar" [style.width.%]="item.pct" [style.background]="item.color"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title"><div class="panel-title-dot"></div>Quick Actions</div>
+        </div>
+        <div class="quick-actions">
+          <button class="btn btn-primary full-width" (click)="openModal()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+            </svg>
+            Add New User
+          </button>
+          <button class="btn btn-ghost full-width" (click)="exportCsv()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/>
+              <polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+            Export CSV
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<app-user-form *ngIf="showModal"
+  (userAdded)="handleUserAdded($event)"
+  (cancel)="closeModal()"
+></app-user-form>
+
+
+<div class="toast-container">
+  <div *ngFor="let t of toasts" class="toast" [class.error]="t.type === 'error'">
+    <span class="toast-icon">{{ t.type === 'success' ? '✓' : '✕' }}</span>
+    {{ t.msg }}
+  </div>
+</div>
